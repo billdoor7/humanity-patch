@@ -1,67 +1,74 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fffcf1">
-<title>Humanity Patch · Belmont Shore</title>
-<link rel="icon" href="heart.svg">
-<link rel="preload" href="shore.webp" as="image">
-<link rel="preload" href="Jersey10.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=0.1.1">
-<script defer src="cats.js"></script>
-<script defer src="rules.js"></script>
-<script defer src="art.js"></script>
-<script defer src="missions.js?v=0.1.1"></script>
-<script defer src="app.js?v=0.1.1"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffcf1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Humanity Patch · Long Beach</title>
+  <link rel="icon" href="heart.svg">
+  <link rel="preload" href="Jersey10.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css?v=0.1.1">
+  <link rel="stylesheet" href="city.css?v=0.2.0">
+  <script defer src="art.js"></script>
+  <script defer src="cats.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="civic.js?v=0.2.0"></script>
+  <script defer src="raster.js?v=0.2.0"></script>
+  <script defer src="streets.js?v=0.2.0"></script>
+  <script defer src="city.js?v=0.2.0"></script>
 </head>
 <body>
 <header>
   <h1><img src="heart.svg" alt=""><span>Humanity <em>Patch</em></span></h1>
   <nav aria-label="Game">
-    <button data-act="home" class="active"><i data-i="map"></i>Map</button>
-    <button data-act="list"><i data-i="list"></i>Missions<b id="count"></b></button>
-    <button data-act="patches"><i data-i="award"></i>Patches</button>
-    <button data-act="notes"><i data-i="book"></i>Patch notes<span id="unread" hidden></span></button>
+    <button data-act="city" class="active"><i data-i="map"></i>Map</button>
+    <button data-act="issues"><i data-i="list"></i>Issues</button>
+    <button data-act="journal"><i data-i="award"></i>My patches</button>
+    <button data-act="home"><i data-i="house"></i>Home</button>
   </nav>
-  <button id="user" data-act="profile" aria-label="Alex’s profile and game settings">
-    <i class="portrait"></i><span><strong>Alex <b id="level"></b></strong><span class="track"><span id="xpBar"></span></span><small id="xp"></small></span>
+  <button id="user" data-act="profile" aria-label="Alex’s profile and beach game"><i class="portrait"></i>
+    <span><strong>Alex <b id="level"></b></strong><span class="track"><span id="xpBar"></span></span><small id="xp"></small></span>
   </button>
 </header>
-<main id="map" aria-label="Interactive illustrated map of Belmont Shore">
-  <div id="camera" tabindex="0" role="region" aria-label="Drag to explore. Pinch or use plus and minus to zoom. Use arrow keys to pan.">
-    <div id="world"><img src="shore.webp" alt="Palm-lined streets, a pier and the sandy coastline of Long Beach" draggable="false"><div id="sparkles"></div></div>
-    <div id="objects">
-      <div id="labels"></div>
-      <svg id="route" aria-hidden="true"><path></path><path></path></svg>
-      <button id="cats" aria-label="Pet your two cat companions" data-act="cats"><canvas></canvas></button>
-      <div id="pins"></div>
+<main id="map" aria-label="Long Beach public works map">
+  <div id="streets"></div>
+  <div id="loadingMap" role="status">Loading Long Beach…</div>
+  <div id="marks"></div>
+  <button id="homeMark" data-act="home" aria-label="My home" hidden></button>
+  <div id="cross" hidden></div>
+  <div id="toolbar">
+    <button class="panel town" data-act="areas" aria-label="Choose a Long Beach neighborhood">
+      <i data-i="pin"></i><span><strong class="pixel" id="region">Long Beach</strong><small id="totals">Loading issues…</small></span><i data-i="chevron"></i>
+    </button>
+    <div class="tools">
+      <button class="panel iconBtn" data-act="filters" aria-label="Filter issues"><i data-i="tune"></i></button>
+      <button class="panel iconBtn" data-act="about" aria-label="Map key and sources"><i data-i="help"></i></button>
     </div>
   </div>
-  <section class="hud panel" id="place">
-    <div><i data-i="pin"></i><div><small>LONG BEACH, CA</small><h2>Belmont Shore</h2></div></div>
-    <div class="progress"><span id="segments"></span><strong id="fixed"></strong></div>
-  </section>
-  <div class="weather">
-    <button class="panel" data-act="time"><i id="sun"></i><span id="week"></span></button>
-    <button class="panel iconBtn" data-act="help" aria-label="How to play"><i data-i="help"></i></button>
-  </div>
+  <button class="fresh" data-act="sources" id="fresh" aria-label="Check city feed and refresh"><i data-i="refresh"></i><span>Checking city feed…</span></button>
   <div class="controls">
-    <button class="panel iconBtn" data-act="filter" aria-label="Filter map pins"><i data-i="tune"></i></button>
     <div class="panel zoom">
-      <button class="iconBtn" data-act="in" aria-label="Zoom in"><i data-i="plus"></i></button>
-      <button class="iconBtn" data-act="out" aria-label="Zoom out"><i data-i="minus"></i></button>
+      <button class="iconBtn" data-act="plus" aria-label="Zoom in"><i data-i="plus"></i></button>
+      <button class="iconBtn" data-act="minus" aria-label="Zoom out"><i data-i="minus"></i></button>
     </div>
-    <button class="panel iconBtn" data-act="center" aria-label="Recenter map"><i data-i="locate"></i></button>
+    <button class="panel iconBtn" data-act="overview" aria-label="Show all of Long Beach"><i data-i="locate"></i></button>
   </div>
-  <div id="hint"></div>
-  <span class="demo">DEMO</span>
+  <div id="dock">
+    <button id="buddies" data-act="pet" aria-label="Pet the neighborhood cats"><canvas></canvas></button>
+    <div id="spot"></div>
+  </div>
+  <div id="pinControls" class="panel" hidden>
+    <div><strong>Place your home</strong><small>Drag the map or tap your spot.</small></div>
+    <div class="pair"><button class="action alt" data-act="cancel">Cancel</button><button class="action" data-act="saveHome">Save home</button></div>
+  </div>
+  <div id="credit"><span id="vectorCredit"><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> · </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </main>
 <dialog id="sheet" aria-labelledby="dialogTitle">
   <div id="sheetHead"><span id="eyebrow"></span><button class="iconBtn" data-act="close" aria-label="Close"><i data-i="x"></i></button></div>
   <section id="content"></section>
 </dialog>
 <div id="notice" role="status" aria-live="polite"></div>
-<div id="burst" aria-hidden="true"></div>
-<noscript>Enable JavaScript to explore Belmont Shore.</noscript>
-</body></html>
+<noscript>Enable JavaScript to explore Long Beach.</noscript>
+</body>
+</html>

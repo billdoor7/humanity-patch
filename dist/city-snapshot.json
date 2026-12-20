@@ -1,0 +1,392 @@
+[
+  {
+    "casenumber": "00376177",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7917169,
+      "lon": -118.1792816
+    },
+    "citydistrict_c": "CD 6",
+    "zipcode_c": "90806",
+    "createddate": "2026-12-20T22:55:10+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376176",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.79431848385814,
+      "lon": -118.19456080584403
+    },
+    "citydistrict_c": "CD 7",
+    "zipcode_c": "90806",
+    "createddate": "2026-12-20T22:50:21+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376174",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8435136,
+      "lon": -118.1926671
+    },
+    "citydistrict_c": "CD 5",
+    "zipcode_c": "90805",
+    "createddate": "2026-12-20T22:24:57+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376173",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8347,
+      "lon": -118.209
+    },
+    "citydistrict_c": "CD 8",
+    "zipcode_c": "90810",
+    "createddate": "2026-12-20T22:10:56+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376172",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.8041104,
+      "lon": -118.1820597
+    },
+    "citydistrict_c": "CD 6",
+    "zipcode_c": "90806",
+    "createddate": "2026-12-20T21:56:55+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376170",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.77182919985826,
+      "lon": -118.19393171732062
+    },
+    "citydistrict_c": "CD 1",
+    "zipcode_c": "90802",
+    "createddate": "2026-12-20T21:44:34+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376169",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.784139324011164,
+      "lon": -118.15728767786003
+    },
+    "citydistrict_c": "CD 2",
+    "zipcode_c": "90804",
+    "createddate": "2026-12-20T21:40:58+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376168",
+    "type": "Graffiti",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.75774504583083,
+      "lon": -118.14361837996888
+    },
+    "citydistrict_c": "CD 3",
+    "zipcode_c": "90803",
+    "createddate": "2026-12-20T21:40:06+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376167",
+    "type": "Vegetation",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.78341197755535,
+      "lon": -118.15464897745638
+    },
+    "citydistrict_c": "CD 2",
+    "zipcode_c": "90804",
+    "createddate": "2026-12-20T21:35:58+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376166",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.87962067841669,
+      "lon": -118.15576551222449
+    },
+    "citydistrict_c": "CD 9",
+    "zipcode_c": "90805",
+    "createddate": "2026-12-20T21:29:24+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376165",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7784,
+      "lon": -118.1763
+    },
+    "citydistrict_c": "CD 1",
+    "zipcode_c": "90813",
+    "createddate": "2026-12-20T21:25:57+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376162",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.8242829,
+      "lon": -118.2155397
+    },
+    "citydistrict_c": "CD 7",
+    "zipcode_c": "90810",
+    "createddate": "2026-12-20T21:14:16+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376159",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7683883,
+      "lon": -118.1538263
+    },
+    "citydistrict_c": "CD 2",
+    "zipcode_c": "90814",
+    "createddate": "2026-12-20T20:55:10+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376158",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.8439,
+      "lon": -118.1913
+    },
+    "citydistrict_c": "CD 8",
+    "zipcode_c": "90805",
+    "createddate": "2026-12-20T20:54:31+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376156",
+    "type": "Dumped Items",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7533279,
+      "lon": -118.1231327
+    },
+    "citydistrict_c": "CD 3",
+    "zipcode_c": "90803",
+    "createddate": "2026-12-20T20:46:21+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376150",
+    "type": "Shoes on a Utility Wire",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7719636,
+      "lon": -118.2010391
+    },
+    "citydistrict_c": "CD 1",
+    "zipcode_c": "90802",
+    "createddate": "2026-12-20T20:20:28+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376146",
+    "type": "Graffiti",
+    "status": "In Progress",
+    "geolocation": {
+      "lat": 33.8050014,
+      "lon": -118.1532534
+    },
+    "citydistrict_c": "CD 4",
+    "zipcode_c": "90806",
+    "createddate": "2026-12-20T19:59:56+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376142",
+    "type": "Park Maintenance",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7758,
+      "lon": -118.1358
+    },
+    "citydistrict_c": "CD 3",
+    "zipcode_c": "90804",
+    "createddate": "2026-12-20T19:49:22+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376123",
+    "type": "Damaged Drinking Fountain",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.766404,
+      "lon": -118.1440178
+    },
+    "citydistrict_c": "CD 3",
+    "zipcode_c": "90803",
+    "createddate": "2026-12-20T18:18:55+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376120",
+    "type": "Street Repair",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8655792,
+      "lon": -118.1706082
+    },
+    "citydistrict_c": "CD 9",
+    "zipcode_c": "90805",
+    "createddate": "2026-12-20T18:15:48+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376108",
+    "type": "Street Repair",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.76805855895751,
+      "lon": -118.18650204699317
+    },
+    "citydistrict_c": "CD 1",
+    "zipcode_c": "90802",
+    "createddate": "2026-12-20T17:27:14+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376100",
+    "type": "Vegetation",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8032826,
+      "lon": -118.2155185
+    },
+    "citydistrict_c": "CD 7",
+    "zipcode_c": null,
+    "createddate": "2026-12-20T16:44:55+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376094",
+    "type": "Damaged Drinking Fountain",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8321875,
+      "lon": -118.1732637
+    },
+    "citydistrict_c": "CD 5",
+    "zipcode_c": "90807",
+    "createddate": "2026-12-20T16:08:36+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376090",
+    "type": "Light",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8106,
+      "lon": -118.1172
+    },
+    "citydistrict_c": "CD 5",
+    "zipcode_c": "90808",
+    "createddate": "2026-12-20T15:53:06+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376081",
+    "type": "Street Repair",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7995587,
+      "lon": -118.1459869
+    },
+    "citydistrict_c": "CD 4",
+    "zipcode_c": "90815",
+    "createddate": "2026-12-20T13:18:07+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376080",
+    "type": "Sidewalk Repair",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7995587,
+      "lon": -118.1459869
+    },
+    "citydistrict_c": "CD 4",
+    "zipcode_c": "90815",
+    "createddate": "2026-12-20T13:16:05+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376068",
+    "type": "Trash & Debris",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.76575000704688,
+      "lon": -118.17282411319415
+    },
+    "citydistrict_c": "CD 2",
+    "zipcode_c": "90802",
+    "createddate": "2026-12-20T02:51:15+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376067",
+    "type": "Light",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.8705,
+      "lon": -118.1964
+    },
+    "citydistrict_c": "CD 8",
+    "zipcode_c": "90805",
+    "createddate": "2026-12-20T02:37:22+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376064",
+    "type": "Light",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.7710026,
+      "lon": -118.1422502
+    },
+    "citydistrict_c": "CD 3",
+    "zipcode_c": "90814",
+    "createddate": "2026-12-20T02:16:10+00:00",
+    "closeddate": null
+  },
+  {
+    "casenumber": "00376063",
+    "type": "Light",
+    "status": "New",
+    "geolocation": {
+      "lat": 33.78080110000001,
+      "lon": -118.1546024
+    },
+    "citydistrict_c": "CD 2",
+    "zipcode_c": "90804",
+    "createddate": "2026-12-20T01:48:01+00:00",
+    "closeddate": null
+  }
+]
