@@ -1,30 +1,39 @@
 # Humanity Patch
 
-**The world has bugs. Let’s fix a few.**
-
-A phone-first, single-player game set in an illustrated Belmont Shore in Long Beach, California. Twelve neighborhood missions, two very opinionated cats, and one release to ship.
+**The world has bugs. Let's fix a few.**
 
 [**Play on your phone**](https://billdoor7.github.io/humanity-patch/)
 
 [![Scan to open Humanity Patch](Play.png)](https://billdoor7.github.io/humanity-patch/)
 
-## Play
+## Explore Long Beach
 
-Open `dist/index.html` in a modern browser, or serve the repository with `python -m http.server 8000` and visit `http://localhost:8000`. The root page opens the game. No install, API key or build step is required.
+1. Pick a neighborhood from the Long Beach menu, or drag and pinch the map. A numbered pin opens a group. Each group sits at one of the reported points. Use **Show on map** to see an individual location.
+2. Open **Issues** to search the loaded reports by case number, topic, ZIP or district. The filter button switches between open and closed city cases, community reports and categories. Zoom in and tap **Search this area** to request more local tickets.
+3. Open a pin to see its source. **Follow** saves the issue and grants 5 XP. **Log a check** records an observation and grants 15 XP. A first check also grants the discovery points if you skipped Follow. Edits grant no extra points. Visit **My patches** to review saved records.
+4. If you prefer the original illustrated game, open the profile portrait and select [Play the beach demo](https://billdoor7.github.io/humanity-patch/dist/belmont.html). The 12 Belmont Shore missions and outcomes are fictional. Saved beach progress remains separate and the city profile adds XP from both modes.
 
-1. Tap the coral trash can at Granada Beach. Collect the three wrappers.
-2. Find the yellow light bulb on Ocean Boulevard. Follow the existing ticket.
-3. Advance the simulated week, verify the light and collect Coastal Guardian.
-4. Open Patch notes to ship your first Long Beach release. You can continue with any of the remaining missions.
+Checks are personal observations. The app never files, modifies or closes public tickets. Only observe from safe public places. Leave hazards to the appropriate professionals.
 
-Drag the map and pinch or use the mouse wheel to zoom. Keyboard controls include arrow keys, plus, minus and Home when the map is focused. Missions provides a list of every pin. Tap the cats for an independent review of your work.
+## Set home
 
-## Demo boundaries
+Open **Home**, enter a street number and street name without a unit, tap **Search address**, and select a match. You can also choose **Place pin on map** directly. Drag the map under the house or tap a position, then **Save home**. Verify the location first. Home unlocks distance filters and sorts issues by straight-line distance. **Home** also lets you change or remove the pin.
 
-The map is stylized and unsuitable for navigation. The missions, ticket numbers, timing and outcomes are fictional. No GPS access, photos, city submissions, background requests or real-world activity are needed. The game saves progress in local storage on the current browser and origin when available. Open Alex’s profile to reset. Shipping patch notes records a release on the device only.
+The search queries [LA County CAMS address points](https://services.arcgis.com/RmCCgQtiZLDCtblq/ArcGIS/rest/services/eGIS_Addressing_ADDRESS_POINTSv2/FeatureServer/0) on ArcGIS with the house number and city. Street matching runs in the browser. The manual option skips the address request entirely. If you type an address and place a pin manually, that text becomes the local label. Addresses outside the index or with unusual spellings may need manual placement.
+
+The pin, label and journal are kept in this browser's site storage. They do not sync across devices. Anyone using that browser profile can view them. Clearing site data can erase them. Map providers receive the area viewed, and neighborhood searches send a rounded bounding box to the city. No GPS permission is used.
+
+## Records and coverage
+
+- [Go Long Beach service requests](https://data.longbeach.gov/explore/assets/service-requests/) from the City of Long Beach, CC BY. The game filters [public records](https://data.longbeach.gov/api/explore/v2.1/catalog/datasets/service-requests/records) to selected public works categories with coordinates. Pins show the provided point, dates, case number, status and available district and ZIP. No missing narratives are invented. A closure can include a referral and does not guarantee a repair.
+- The app requests up to 100 recent open cases, 90 open infrastructure cases and 60 recent closures, then deduplicates and filters. It also checks up to 50 followed city cases. **Search this area** loads up to 100 reports in a rounded area at zoom 13 or closer. These are samples of a larger backlog. Refresh the feed or a single case for a new status check. A labeled backup of 30 actual records from December 20, 2026 covers all nine council districts.
+- [r/longbeach](https://www.reddit.com/r/longbeach/) supplies ten manually selected community discussions. Each pin has a dated summary, an approximate location and a link to the thread. These accounts are unverified. No association with an official ticket is implied.
+- Streets use [MapLibre GL JS](https://maplibre.org/) and a recolored [OpenFreeMap](https://openfreemap.org/) Liberty style with [OpenMapTiles](https://openmaptiles.org/) and [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). A standard OpenStreetMap layer is available for browsers without WebGL. Map tiles and live lookups require network access.
 
 ## Development
 
-Plain HTML, CSS and JavaScript. Run `node --test tests/rules.test.cjs` with Node 20 or newer. Game rules live in `dist/rules.js` and mission content and pin coordinates in `dist/missions.js`. The artwork uses a 1536 × 1024 coordinate system. The map and sprites are bundled locally.
+Static HTML, CSS and JavaScript. No install, API key or build step. Serve the project root with `python -m http.server 8000` and visit `http://localhost:8000/`. Run `node --test tests/civic.test.cjs tests/rules.test.cjs` with Node 20 or later.
 
-Jersey 10 and Nunito are bundled under the SIL Open Font License. See the license files in `dist/`. The original illustrative game map was created with OpenAI image generation.
+The city interface lives in `dist/city.js`, request and scoring rules in `dist/civic.js`, and the two street renderers in `dist/streets.js` and `dist/raster.js`. Forum sources and the backup sample are in `dist/forums.json` and `dist/city-snapshot.json`. The original game uses `dist/belmont.html`, `dist/rules.js` and `dist/missions.js`.
+
+Jersey 10 and Nunito are bundled under the SIL Open Font License. See the license files in `dist/`. The original illustrated beach map was created with OpenAI image generation.

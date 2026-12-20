@@ -22,7 +22,10 @@
 #loadingMap,#pickHint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:10px 15px;border-radius:14px;background:var(--milk);font-size:15px;pointer-events:none;box-shadow:0 3px 8px #17253522;white-space:nowrap}
 #map .controls{bottom:calc(var(--edge) + 20px)}
 #map .zoom{display:flex}
-#map .zoom .iconBtn{height:45px;width:44px}
+#map .zoom .iconBtn{height:45px;width:44px;display:flex}
+#toolbar,#dock,#fresh,.controls,#pinControls,.areaSearch,#credit{z-index:2}
+#map.picking .controls{z-index:3}
+#content .searchForm #matches:empty{display:none}
 #map .tools .on{background:#ffdc72}
 #map .controls .iconBtn:disabled{opacity:.55}
 #credit{position:absolute;right:0;bottom:0;padding:2px 7px;background:#fffdf4ec;color:#2c4155;font-size:12px;line-height:1.3;border-radius:7px 0 0;max-width:100%;text-align:right}

@@ -49,7 +49,11 @@ async function streetMap(el,point,zoom,onMove,onEnd,onPick,setMap){
       touchPitch:false,maxPitch:0,renderWorldCopies:false,fadeDuration:0,refreshExpiredTiles:true});
     map.touchZoomRotate.disableRotation();
     const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-    const go=(p,z)=>map.easeTo({center:[p.lon,p.lat],zoom:clamp(z,10.5,19)-1,duration:335});
+    const go=(p,z,instant=false)=>{
+      const options={center:[p.lon,p.lat],zoom:clamp(z,10.5,19)-1};
+      if(instant)map.jumpTo(options);
+      else map.easeTo({...options,duration:335});
+    };
     const controller={project:p=>map.project([p.lon,p.lat]),center:readCenter,zoom:()=>map.getZoom()+1,go,
       destroy:()=>map.remove()};
     setMap(controller);

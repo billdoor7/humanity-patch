@@ -29,7 +29,7 @@ const beachXP=Game.valid(beach)?beach.xp:0;
 let city=[],forums=[],shown=[],areaRows=[],loadedAt,loading=false,partial=false;
 let source='active',kind='all',radius=0,selected=null,areaLabel='Long Beach';
 let map,pendingView,picking=false,beforePick,fromSearch,groups=[],arranged=[],spotlight=null;
-let previous,notifyTimer,sessionSave=true,groupItems=[],homeDraft='',querySeq=0;
+let displayed=new Map(),previous,notifyTimer,sessionSave=true,groupItems=[],homeDraft='',querySeq=0;
 const zones=[
  ['Downtown',33.769,-118.192],['Alamitos Beach',33.768,-118.172],['Belmont Shore',33.759,-118.134],
  ['Naples',33.755,-118.123],['Bluff Park',33.762,-118.16],['Rose Park',33.777,-118.157],
@@ -66,7 +66,7 @@ const chip=(label,cls='')=>'<span class="pill '+cls+'">'+esc(label)+'</span>';
 const entry=(m)=>journal[m.key]||{};
 
 const allItems=()=>C.merge([city,areaRows,forums]);
-const itemBy=k=>allItems().find(x=>x.key===k)||journal[k]?.item;
+const itemBy=k=>allItems().find(x=>x.key===k)||displayed.get(k)||journal[k]?.item;
 function msg(s){
   clearTimeout(notifyTimer);txt('#notice',s);$('#notice').classList.add('show');
   notifyTimer=setTimeout(()=>$('#notice').classList.remove('show'),2800);
@@ -84,6 +84,7 @@ function modal(title,eyebrow,html,tab='city'){
 function close(){
   querySeq++;
   if(sheet.open){sheet.close();if(previous?.isConnected)previous.focus({preventScroll:true})}
+  displayed.clear();
   if(!picking)activeTab('city');
 }
 sheet.addEventListener('cancel',e=>{e.preventDefault();close()});
@@ -152,6 +153,7 @@ async function load(){
 }
 async function searchArea(){
   if(!map||loading)return;
+  search.disabled=true;
   // Snap outwards to a coarse neighborhood box so the center/home point is never a request parameter.
   const c=map.center(),scale=360/(256*2**map.zoom());
   const x=Math.max(root.clientWidth*scale/2,.005),y=Math.max(root.clientHeight*scale*.42,.005);
@@ -164,7 +166,7 @@ async function searchArea(){
     updateBookmarks(areaRows);msg(areaRows.length?areaRows.length+' local tickets loaded':'No matching tickets in this area');
     selected=null;
   }catch{msg('Local search unavailable. Existing pins are still here.')}
-  finally{loading=false;feedUI();render()}
+  finally{loading=false;search.disabled=false;feedUI();render()}
 }
 
 
@@ -176,7 +178,7 @@ function overviewZoom(){
 }
 function go(point,z,label){
   if(label!==undefined)areaLabel=label;
-  if(map)map.go(point,z);
+  if(map)map.go(point,z,picking);
   else pendingView={point,z};
   txt('#region',areaLabel);
 }
@@ -226,7 +228,7 @@ function arrange(){
   const first=pick||relevant.sort((a,b)=>rank(a)-rank(b))[0]||near[0];
   if(first){near.splice(near.indexOf(first),1);near.unshift(first)}
   const groupsHere=[];
-  const dist=w<650?53:60;
+  const dist=w<650?57:68;
   for(const p of near){
     const g=groupsHere.find(o=>Math.hypot(o.x-p.x,o.y-p.y)<dist);
     if(g)g.items.push(p.item);
@@ -273,10 +275,11 @@ function pickPoint(p){if(picking&&C.validPoint(p))go(p,map.zoom())}
 function setMap(m){
   map=m;
   if($('#vectorCredit').hidden)$('#loadingMap').hidden=true;
-  if(pendingView){map.go(pendingView.point,pendingView.z);pendingView=null}
+  if(pendingView){map.go(pendingView.point,pendingView.z,picking);pendingView=null}
   settled();
 }
 function issueRow(m,extra=''){
+  displayed.set(m.key,m);
   const suffix=home?' · '+distance(m):'';
   return '<button class="listItem" data-act="detail" data-key="'+esc(m.key)+'">'+stamp(m)+'<span><strong>'+esc(m.title)+'</strong><small>'+
     esc((m.forum?'Forum · ':m.status+' · ')+m.place+suffix)+'</small><small class="minor">'+
@@ -321,6 +324,7 @@ function filters(){
 
 function details(m,reply=''){
   if(!m)return msg('Open the updated list to see the latest reports.');
+  displayed.set(m.key,m);
   const e=entry(m),local=e.observed,forum=!!m.forum;
   const fact=(label,value)=>'<dt>'+label+'</dt><dd>'+esc(value)+'</dd>';
   const observed=local?'<div class="checkline">'+ico('check')+'<strong>'+esc(local)+'</strong></div><small>'+esc(date(e.checkedAt,true))+' · Private check</small>':'';
@@ -332,7 +336,8 @@ function details(m,reply=''){
     '<dl class="facts">'+fact('Case number','#'+m.id)+fact('Reported',date(m.created,true))+
     (m.closed?fact('Closed',date(m.closed,true)):'')+(m.subtype?fact('Issue',m.subtype):'')+(m.operator?fact('Operator',m.operator):'')+
     fact('Status checked',date(m.asOf,true))+fact('Map location',m.lat.toFixed(5)+', '+m.lon.toFixed(5))+'</dl>';
-  const ref=forum?'https://www.reddit.com/r/longbeach/comments/'+encodeURIComponent(m.id)+'/':C.caseLink(m.id);
+  const base='https://www.reddit.com/r/longbeach/comments/'+encodeURIComponent(m.id)+'/';
+  const ref=forum?(m.url?.startsWith(base)?m.url:base):C.caseLink(m.id);
   modal(m.title,headline,
     '<div class="badgeRow">'+stamp(m)+'<div><h3>'+esc(m.place)+'</h3><small>'+esc(forum?date(m.created):'City coordinates')+
     (home?' · '+distance(m)+' from home':'')+'</small></div></div><div class="meta">'+status+'</div>'+record+
@@ -341,7 +346,7 @@ function details(m,reply=''){
       'Go Long Beach publishes a category and location. This record has no public narrative.')+'</small>'+
     '<div class="pair">'+button('locate','Show on map',m.key)+button('star',e.star?'Following':'Follow',m.key,e.star?'gold':'alt')+'</div>'+
     (reply?'<p class="green" role="status">'+esc(reply)+'</p>':'')+
-    '<div class="card">'+observed+button('check',local?'Update my check':'Log a check · +15 XP',m.key,'alt')+
+    '<div class="card">'+observed+button('check',local?'Update my check':'Log a check · +'+(e.discovered?15:20)+' XP',m.key,'alt')+
     '<small>Your observation stays on this browser. It never changes a city ticket or forum post.</small></div>'+
     ext(ref,forum?'Read the original discussion':'View city record · #'+esc(m.id),'action alt')+
     (forum?'':link('recheck','Refresh this case',m.key))+
@@ -360,7 +365,7 @@ function observe(m){
   modal('What did you see?',m.title,
     '<p>Only record what you could observe safely from a public place. Don’t go into traffic or handle hazards.</p>'+
     '<div class="group">'+C.checks.map((label,i)=>button('observed',label,m.key+':'+i,entry(m).observed===label?'':'alt')).join('')+'</div>'+
-    '<small>First check earns 15 XP. Editing it does not add XP. The official status stays separate.</small>'+link('detail','Back to the issue',m.key),'journal');
+    '<small>Your first check earns 15 XP plus 5 XP if this is your first interaction here. Edits earn no extra XP.</small>'+link('detail','Back to the issue',m.key),'journal');
 }
 async function recheck(m){
   const request=++querySeq;
@@ -417,7 +422,7 @@ function sources(){
 }
 
 
-// An address is submitted to the city locator only by pressing Search.
+// House number lookup happens only after Search is pressed.
 // No home data is placed in deep links, the tracker, or issue source URLs.
 let addresses=[];
 function homePanel(edit=false){
@@ -435,7 +440,7 @@ function homePanel(edit=false){
   modal(home?'Change home':'Set home','Long Beach · Private marker',
     '<form class="searchForm" id="addressForm"><label class="lab" for="address">Long Beach street address</label>'+
     '<input type="text" id="address" placeholder="Number and street name" autocomplete="off" autocapitalize="words" maxlength="120" spellcheck="false" required>'+
-    '<small>Search sends the address to the City of Long Beach locator. Leave off apartment numbers. Only the map area is visible to the map provider.</small>'+
+    '<small>Search sends only the house number and city to LA County’s ArcGIS service. Your browser matches the street. Leave off the apartment number.</small>'+
     '<button class="action" id="searchAddress" type="submit">Search address</button>'+
     '<div id="matches" class="group" role="status"></div></form><hr>'+
     '<h3>Prefer to place a pin?</h3><small>Drop a pin without sending any address. If you entered an address above, you can keep it as a private label.</small>'+
@@ -446,18 +451,19 @@ function homePanel(edit=false){
 }
 async function findAddress(e){
   e.preventDefault();const raw=$('#address').value.trim();
-  if(raw.length<4){txt('#matches','Enter a street number and street name.');return}
+  const url=C.addressURL(raw);
+  if(!url){txt('#matches','Enter a street number and street name.');return}
   const token=++querySeq;
   const b=$('#searchAddress');b.disabled=true;b.textContent='Searching…';$('#matches').replaceChildren();
   try{
-    const data=await getJSON(C.addressURL(raw),9000);
+    const data=await getJSON(url,15000);
     if(token!==querySeq)return;
     if(data.error)throw new Error('Unavailable');
-    addresses=C.candidates(data);
+    addresses=C.candidates(data,raw);
     $('#matches').innerHTML=addresses.length?'<small>Confirm the match on the map before saving.</small>'+addresses.map((p,i)=>
       '<button type="button" class="listItem" data-act="candidate" data-key="'+i+'">'+ico('pin')+'<span>'+esc(p.address)+'</span><i class="chev">'+icon('chevron')+'</i></button>').join(''):
       '<p class="message">No match. Try a street number with its direction, or place a pin below.</p>';
-  }catch{if(token===querySeq)txt('#matches','The city address lookup is unavailable. You can set this address by placing a pin below.')}
+  }catch{if(token===querySeq)txt('#matches','The county address lookup is unavailable. You can set this address by placing a pin below.')}
   finally{if(token===querySeq){b.disabled=false;b.textContent='Search address'}}
 }
 function startPicking(p,address){

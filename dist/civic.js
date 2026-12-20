@@ -3,7 +3,7 @@
   'use strict';
   const portal='https://data.longbeach.gov';
   const endpoint=portal+'/api/explore/v2.1/catalog/datasets/service-requests/records';
-  const addressAPI='https://gis.longbeach.gov/fed/rest/services/Locators/CLB_AddressPoints_WGS/GeocodeServer/findAddressCandidates';
+  const addressAPI='https://services.arcgis.com/RmCCgQtiZLDCtblq/ArcGIS/rest/services/eGIS_Addressing_ADDRESS_POINTSv2/FeatureServer/0/query';
   const sampleTime='2026-12-20T23:00:00Z';
   const center={lat:33.801,lon:-118.165};
   const active=s=>['New','In Progress'].includes(s);
@@ -51,7 +51,7 @@
       operator:String(r.escooter_operator_c||'').slice(0,55),subtype:String(r.escooter_issue_c||'').slice(0,90)};
   }
   function forum(r){
-    if(!r||!validPoint(r)||!/^[a-z0-9]+$/.test(r.id)||!r.url.startsWith('https://www.reddit.com/r/longbeach/comments/'+r.id+'/'))return null;
+    if(!r||!validPoint(r)||!/^[a-z0-9]+$/.test(r.id)||typeof r.url!=='string'||!r.url.startsWith('https://www.reddit.com/r/longbeach/comments/'+r.id+'/'))return null;
     return {key:'f'+r.id,id:r.id,forum:r.forum,title:r.title,kind:issueKind(r.title),lat:r.lat,lon:r.lon,place:r.place,
       summary:r.summary,status:'Unverified',created:r.date+'T12:00:00-08:00',url:r.url};
   }
@@ -60,18 +60,43 @@
     for(const rows of groups)for(const r of rows)if(r)records.set(r.key,r);
     return [...records.values()].sort((a,b)=>Date.parse(b.created)-Date.parse(a.created));
   }
-  function candidates(json){
-    const found=[];
-    for(const c of json?.candidates||[]){
-      const p={lat:c.location?.y,lon:c.location?.x};
-      if(!validPoint(p)||!c.address||c.score<70||found.some(r=>miles(r,p)<0.003))continue;
-      found.push({...p,address:c.address.slice(0,140),score:c.score});
-    }
-    return found;
+  // Only the house number and city are used in the request. Match the street locally.
+  function parseAddress(input){
+    if(!/^\s*\d{1,6}\s+/.test(input))return null;
+    const clean=input.toUpperCase().trim().replace(/[.']/g,'').replace(/[, ]+(?:#|UNIT\b|APT\b|SUITE\b).*$/,'')
+      .replace(/[, ]+908\d{2}(?:-\d{4})?$/,'').replace(/[, ]+(?:CA|CALIFORNIA)$/,'')
+      .replace(/[, ]+LONG BEACH$/,'').replace(/,$/,'').trim();
+    const m=clean.match(/^(\d{1,6})\s+(.+)$/);
+    return m?{number:m[1],street:normalize(m[2])}:null;
+  }
+  function normalize(s){
+    const short={WEST:'W',EAST:'E',SOUTH:'S',NORTH:'N',BOULEVARD:'BLVD',STREET:'ST',AVENUE:'AVE',ROAD:'RD',
+      COURT:'CT',LANE:'LN',PLACE:'PL',DRIVE:'DR',HIGHWAY:'HWY',PARKWAY:'PKWY',TERRACE:'TER',CIRCLE:'CIR',
+      FIRST:'1ST',SECOND:'2ND',THIRD:'3RD',FOURTH:'4TH',FIFTH:'5TH',SIXTH:'6TH',SEVENTH:'7TH',EIGHTH:'8TH',NINTH:'9TH'};
+    return String(s||'').toUpperCase().replace(/[.']/g,'').trim().split(/\s+/).map(t=>short[t]||t).join(' ');
   }
   function addressURL(input){
-    const q=input.trim().replace(/(?:,?\s+908\d{2}(?:-\d{4})?)?$/i,'').replace(/,?\s+(?:ca|california)$/i,'').replace(/,?\s+long beach$/i,'').replace(/,\s*$/,'');
-    return addressAPI+'?'+new URLSearchParams({SingleLine:q,maxLocations:5,outSR:4326,f:'json'});
+    const addr=parseAddress(input);
+    if(!addr||!addr.street)return null;
+    return addressAPI+'?'+new URLSearchParams({where:"LegalComm='LONG BEACH' AND Number='"+addr.number+"'",
+      outFields:'Number,StreetName,PreDirAbbr,PostTypeAbbr,ZipCode',returnGeometry:true,outSR:4326,f:'json'});
+  }
+  function candidates(json,input){
+    const addr=parseAddress(input);
+    if(!addr)return [];
+    const found=[];
+    for(const row of json?.features||[]){
+      const a=row?.attributes, p={lat:row?.geometry?.y,lon:row?.geometry?.x};
+      if(!validPoint(p)||a?.Number!==addr.number||!a.StreetName)continue;
+      const name=a.StreetName,dir=a.PreDirAbbr,type=a.PostTypeAbbr;
+      const join=(...parts)=>parts.filter(Boolean).join(' ');
+      const variants=[join(dir,name,type),join(dir,name),join(name,type),name].map(normalize);
+      const rank=variants.indexOf(addr.street);
+      if(rank<0)continue;
+      const address=join(a.Number,dir,name,type)+', Long Beach'+(a.ZipCode?' '+a.ZipCode:'');
+      if(!found.some(r=>r.address===address))found.push({...p,address,rank});
+    }
+    return found.sort((a,b)=>a.rank-b.rank).slice(0,8);
   }
   const checks=['Still there','Looks resolved','Unsure'];
   function journalScore(journal){

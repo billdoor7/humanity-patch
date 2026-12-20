@@ -141,6 +141,9 @@ window.rasterMap = function rasterMap(container, center, zoom, onMove, onEnd, on
     lastTap = null;
   }
   function tap(p) {
+    if(container.parentElement.classList.contains('picking')){
+      cancelTap();onPick(ll(unproject(p)));return;
+    }
     if (lastTap && distance(p, lastTap) < 24) {
       cancelTap();
       shift(p, p, 1, true);
