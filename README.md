@@ -4,6 +4,10 @@
 
 A phone-first, single-player game set in an illustrated Belmont Shore in Long Beach, California. Twelve neighborhood missions, two very opinionated cats, and one release to ship.
 
+[**Play on your phone**](https://billdoor7.github.io/humanity-patch/)
+
+[![Scan to open Humanity Patch](Play.png)](https://billdoor7.github.io/humanity-patch/)
+
 ## Play
 
 Open `dist/index.html` in a modern browser, or serve the repository with `python -m http.server 8000` and visit `http://localhost:8000`. The root page opens the game. No install, API key or build step is required.
