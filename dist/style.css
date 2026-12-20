@@ -167,3 +167,31 @@ hr{width:100%;margin:0;border:0;border-top:2px dashed #c9d4c9}
 }
 @media(max-height:620px) and (max-width:600px){nav i,.controls button:first-child{display:none}.controls{bottom:94px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#burst{display:none}}
+/* Keep the controls above the moving map, including at short landscape sizes. */
+#camera{isolation:isolate;overflow:clip}
+.pin.cut{opacity:0;pointer-events:none}
+.pin.cut:focus-visible{opacity:1}
+.card.row{display:flex}
+#dialogTitle:focus{outline:0}
+#world.lit:after{content:"";position:absolute;left:977px;top:498px;width:110px;height:110px;transform:translate(-50%,-50%);background:radial-gradient(circle,#fffccd 0 5%,#ffe159a8 10%,#ffe96866 26%,transparent 70%)}
+.prize .badge{outline:1px dashed #293b4d85;outline-offset:-5px}
+.link svg{display:inline-block;width:18px;vertical-align:middle;margin-right:5px}
+.brief .stack{min-width:0}
+.brief small,.brief strong{white-space:normal}
+#content textarea{width:100%;font:inherit}
+@media(max-width:380px){
+ .hud{padding:9px 10px}.hud h2{font-size:23px}.hud i{display:none}
+ .hud small{letter-spacing:.03em}.weather button:first-child{font-size:14px;gap:4px;padding:0 8px}
+ .weather{gap:5px}.weather .iconBtn{width:42px}
+ .brief{gap:8px;padding:11px}.brief strong{font-size:25px}.brief small{font-size:12px}.brief i{width:40px}
+ .brief .play{min-width:58px;padding:0 10px;font-size:15px}
+ .legend .badge{width:38px}.legend{gap:8px;padding:10px}.legend .pill{padding:5px 7px;font-size:13px}
+}
+@media(max-width:345px){
+ #sun{display:none}
+ .hud h2{font-size:22px}
+ #content .legend .badge{width:34px}
+ .brief i{width:36px}.brief{padding:9px;gap:7px}
+ .brief .play{padding:0 7px}
+}
+@media(max-height:620px) and (min-width:601px){.brief{min-width:290px}}

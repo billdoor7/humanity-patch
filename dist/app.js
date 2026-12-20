@@ -43,7 +43,8 @@ function pop(tag,heading,html,mode=''){
   $$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.act===(mode||'home')));
 }
 function closeSheet(){
-  if(sheet.open)sheet.close();
+  if(!sheet.open)return;
+  sheet.close();
   $$('nav button').forEach(b=>b.classList.toggle('active',b.dataset.act==='home'));
   if(focusReturn?.isConnected)focusReturn.focus({preventScroll:true});
   focusReturn=null;
@@ -64,7 +65,7 @@ const markers=missions.map(m=>{
   return b;
 });
 const signs=[
-  [313,296,'Belmont Shore'],[157,715,'Belmont Pier'],[575,802,'Granada Beach'],
+  [313,296,'Belmont Shore'],[157,715,'Belmont Pier'],[686,807,'Granada Beach'],
   [1135,892,'Rosie’s Dog Beach'],[1332,185,'Naples'],[867,479,'Ocean Blvd']
 ].map(([x,y,t])=>{
   const el=document.createElement('span');el.textContent=t;el.className=y>650?'sea':'';
@@ -87,6 +88,9 @@ function drawMap(){
   for(const m of missions){
     const el=markers[m.id],x=X(m.x),y=Y(m.y);
     coord(el,x,y);
+    el.classList.toggle('cut',x<14||x>width-14||y<43||y>height+15);
+    const flag=el.querySelector('.flag');
+    if(flag)flag.style.translate=between(0,60-x,width-60-x)+'px 0';
     if(!el.hidden)used.push([x,y-30,32,39]);
   }
   const x=X(790),y=Y(700);
@@ -169,6 +173,7 @@ function nextPin(){
 }
 function render(){
   const s=stats();dest=nextPin();
+  world.classList.toggle('lit',status(1)==='done');
   $('#xp').textContent=state.xp+' XP';
   $('#xpBar').style.width=s.into*2+'%';$('#level').textContent='Lv. '+s.level;
   $('#fixed').textContent=s.done+'/12 fixed';
@@ -183,12 +188,12 @@ function render(){
     el.title=el.ariaLabel=m.title+' · '+m.place+' · '+statusLabel[st];
     el.innerHTML='<span class="head">'+sprite(st==='done'?'tick':m.icon)+'</span>'+
       (st==='waiting'||st==='ready'?'<span class="stamp">'+(st==='waiting'?icon('clock'):'!')+'</span>':'')+
-      (m.id===dest&&(!s.discovered||picked!==null)&&m.id===0?'<span class="flag">Start here!</span>':'');
+      (m.id===dest&&!s.discovered&&m.id===0?'<span class="flag">Start here!</span>':'');
   }
   let text,sub,img,tag,btn,act;
   if(dest!==null){
     const m=missions[dest],st=status(dest);
-    text=m.title;sub=m.place+' · +'+m.total+' XP';tag=st==='new'?'Next mission':{found:'In progress',ready:'Ready to verify',waiting:'Repair pending'}[st];
+    text=m.title;sub=m.place+' · '+(st==='new'?'+':'')+m.total+' XP';tag=st==='new'?'Next mission':{found:'In progress',ready:'Ready to verify',waiting:'Repair pending'}[st];
     img=badge(m.icon,m.color);btn={new:'Start',found:'Play',ready:'Verify',waiting:'View'}[st];act='mission';
   }else if(filter!=='all'){
     text='Area cleared';sub='Show all categories';tag=categories[filter].label;
@@ -248,7 +253,7 @@ function finish(id,method){
   happy();burst();
   const s=stats();
   const earned=s.patches.map((p,i)=>p.earned&&!old.patches[i].earned?'<div class="card row">'+medal(i)+'<div><small>Patch unlocked</small><h3>'+p.name+'</h3></div></div>':'').join('');
-  const next=s.canShip?action('notes','Review patch notes'):dest!==null?action('locate','Find '+missions[dest].title,'',dest):action('list','See all missions');
+  const next=s.canShip?action('notes','Review patch notes'):dest!==null?action('locate','Locate next mission','',dest):action('list','See all missions');
   pop('Belmont Shore · '+s.done+'/12 fixed',method==='fix'?'Hotfix complete!':'Repair verified!',
     '<div class="row">'+badge('tick','#98e7ae',true)+'<div><h3 class="green">+'+(method==='fix'?15:20)+' XP</h3><p>'+m.note+'</p></div></div>'+
     earned+(s.level>old.level?'<strong>Level up! You’re now level '+s.level+'.</strong>':'')+
@@ -317,11 +322,19 @@ function help(){
     '<p>Drag to explore, pinch or scroll to zoom, and tap the crosshair to recenter. Tap the cats for moral support.</p>'+
     '<small>Illustrated map and fictional missions. No GPS, real requests or submissions. Tickets and releases stay in this game.</small>'+action('history','Long Beach city archive','alt')+action('close','Back to map'));
 }
-function cityArchive(){pop('Read-only · City of Long Beach','City archive','<p>Explore the historical service request data published by the City of Long Beach. The missions on this map are fictional.</p><a href="https://data.longbeach.gov/explore/assets/service-requests/" target="_blank" rel="noopener noreferrer">City service requests</a>'+action('help','How to play','alt'))}
+function cityArchive(){
+  const entry=(title,text,url,source)=>'<div class="card"><h3>'+title+'</h3><p>'+text+'</p><a href="'+url+'" rel="noopener noreferrer" target="_blank">'+source+'</a></div>';
+  pop('Read-only · City of Long Beach','City archive',
+    '<p>These records show how Belmont Shore has changed. The missions and repair times in the game are fictional.</p>'+
+    entry('Rosie’s Dog Beach · 2003','Long Beach dates its off-leash beach back to 2003. The city describes 4.1 acres between Granada and Roycroft avenues.','https://longbeach.legistar.com/LegislationDetail.aspx?ID=6283965&GUID=418EAAB3-2889-4066-8C91-19E64F1F1ABA','City Council file 23-0769')+
+    entry('Beach path · 2014','The council authorized design and bidding for a separate pedestrian path. The plans also called for a new ramp east of Belmont Pier.','https://longbeach.legistar.com/LegislationDetail.aspx?ID=1933471&GUID=01ECDBC7-CBE8-41C4-9A26-94E67180CF91','City Council file 14-0798')+
+    entry('Second Street · 2017','A proposal for the medians between Livingston Drive and Bay Shore Avenue included new landscaping and irrigation.','https://longbeach.legistar.com/LegislationDetail.aspx?ID=3048131&GUID=E9CC8F08-B3C3-483A-8A6F-000780A1C246','City Council file 17-0407')+
+    '<a href="https://data.longbeach.gov/explore/assets/service-requests/" target="_blank" rel="noopener noreferrer">Explore Go Long Beach service requests</a>'+action('help','How to play','alt'));
+}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;
   const act=b.dataset.act,val=b.dataset.value,id=b.dataset.id?Number(b.dataset.id):null;
-  const current=Number($('#content').dataset.mission),m=missions[current];
+  const current=Number($('#content').dataset.mission);
   switch(act){
     case 'home':closeSheet();filter='all';picked=null;recenter();render();break;
     case 'close':closeSheet();break;

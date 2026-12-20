@@ -17,9 +17,9 @@ const missions = [
   [1050,772,'litter','Fetch the litter','Rosie’s Dog Beach','A pup left three paper cups near the volleyball net. Tap the cups to clean up the play area.','Cleared three paper cups from Rosie’s Dog Beach.','cups'],
   [738,434,'access','Fading stripes','Ocean crosswalk','The pedestrian crossing has faded. Flag it in the demo so the crew can repaint the stripes.','Checked the freshly painted Ocean crosswalk.','Bright stripes now connect both curb ramps.'],
   [1387,701,'green','Keep it growing','Bayside trail','Three newly planted dune flowers need water. Tap each flower to water it.','Watered three new dune plants along the trail.','flowers'],
-  [495,242,'access','Sidewalk snag','Granada Avenue','A damaged curb ramp has a repair ticket. Follow it to see when the simulated street crew finishes.','Verified the new curb ramp on Granada Avenue.','A smooth ramp now joins the sidewalk and the crosswalk.'],
+  [455,250,'access','Sidewalk snag','Granada Avenue','A damaged curb ramp has a repair ticket. Follow it to see when the simulated street crew finishes.','Verified the new curb ramp on Granada Avenue.','A smooth ramp now joins the sidewalk and the crosswalk.'],
   [1225,494,'route','Wrong pin','Shoreline cafés','The game guide put the ice cream stand in the canal. Choose its actual location under the red striped awning.','Moved the ice cream pin back to the café row.',['In the canal','Under the striped awning']],
-  [677,120,'lights','Leaky sprinkler','Belmont gardens','Water is running down the walkway from a broken sprinkler. Flag the leak for a simulated repair.','Confirmed the garden sprinkler leak is fixed.','The sprinkler is off and the walkway is dry.']
+  [715,295,'lights','Leaky sprinkler','Belmont gardens','Water is running down the walkway from a broken sprinkler. Flag the leak for a simulated repair.','Confirmed the garden sprinkler leak is fixed.','The sprinkler is off and the walkway is dry.']
 ].map(([x,y,category,title,place,story,note,task],id)=>({
   id,x,y,category,title,place,story,note,task,
   ...categories[category],kind:id%2===0?'fix':id%4===1?'follow':'report',
