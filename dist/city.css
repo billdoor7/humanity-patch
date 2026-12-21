@@ -194,3 +194,46 @@
 #map.picking .areaSearch{display:none}
 @media(max-width:840px){.areaSearch{top:calc(var(--edge) + 116px);padding:8px 12px}}
 #map.picking #fresh{display:none}
+
+/* Keep city links visually distinct from in-game checks. */
+#report{pointer-events:auto;min-height:48px;padding:0 14px;gap:6px;color:var(--ink);background:var(--orange);text-decoration:none;white-space:nowrap;font-size:16px;font-weight:1000;line-height:1.2}
+#report i{width:20px}#report i:last-child{width:16px}
+#report:hover{background:#ffe18e}
+#content .cityLink{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;min-height:44px;text-underline-offset:3px}
+.cityLink svg{width:16px}
+#content a.action{font-weight:900}
+#content .recordUpdate{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:-10px}
+#content .recordUpdate button{white-space:nowrap;flex:none;font-size:15px}
+#content #recordStatus{color:var(--green)}
+#recordBody{min-width:0;display:grid;gap:12px}
+#recordBody .badgeRow{flex-wrap:wrap}
+#recordBody .badgeRow div{min-width:100px}
+#recordBody .facts{font-variant-numeric:tabular-nums;border-block:1px solid #d4ddcf;padding:13px 0;gap:9px 10px;grid-template-columns:max-content minmax(0,1fr)}
+#recordBody .facts dd{user-select:text;-webkit-user-select:text}
+#content .copyable{user-select:all;-webkit-user-select:all;font-variant-numeric:tabular-nums;color:var(--ink)}
+#content .lookup{padding:14px;gap:12px}
+#content .lookup .pair{gap:8px}
+#content .lookup .action{font-size:15px;padding:8px 4px;min-height:46px;gap:4px}
+#content .lookup .action svg{width:16px}
+#content #copyResult:empty{display:none}
+@media(max-width:940px){
+  #report{min-height:44px;padding:0 11px;font-size:14px}
+}
+@media(max-width:680px){
+  #report{position:absolute;right:0;top:62px;min-height:42px;padding:0 9px;gap:4px}
+  #report i{width:17px}#report i:last-child{width:14px}
+  #map .fresh{max-width:calc(100% - 165px)}
+  #map .fresh span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+@media(max-width:365px){
+  #report i:first-child{display:none}
+  #map .fresh{max-width:calc(100% - 145px);font-size:12px}
+  #recordBody .facts{font-size:14px}
+  #content .lookup .action{font-size:14px}
+}
+@media(max-width:680px) and (max-height:620px){
+  #report{top:54px}
+}
+@media(max-width:840px) and (max-height:620px){
+  .areaSearch{left:var(--edge);transform:none;top:calc(var(--edge) + 57px)}
+}

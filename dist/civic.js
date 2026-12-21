@@ -36,8 +36,25 @@
     ["status IN ('New','In Progress') AND type IN ('Street Repair','Sidewalk Repair','Light','Park Maintenance','Vegetation','Tree Maintenance','Damaged Drinking Fountain','Running Water')",90],
     ["status IN ('Closed','Closed Referred')",60,'closeddate DESC']
   ];
+  // Only use the raw endpoint for fetching data inside the record view.
+  const allRequests='https://golongbeach.my.site.com/s/public-requests?language=en_US';
   function caseLink(n){
+    if(typeof n!=='string'||!/^\d{5,15}$/.test(n))throw new Error('Invalid case number');
     return apiURL("casenumber='"+n+"'",1);
+  }
+  const days=n=>Number.isFinite(n)&&n>=0?n:null;
+  function recordFacts(m,format){
+    const rows=[['Case number','#'+m.id],['Reported',format(m.created)]];
+    if(m.closed)rows.push(['Closed',format(m.closed)]);
+    if(m.daysToClose!=null)rows.push(['Days to close',m.daysToClose]);
+    if(active(m.status)&&m.ageOpen!=null)rows.push(['Days open',m.ageOpen]);
+    if(m.subtype)rows.push(['Issue',m.subtype]);
+    if(m.operator)rows.push(['Operator',m.operator]);
+    if(m.observedTime)rows.push(['Observed',m.observedTime]);
+    if(m.district)rows.push(['Council district',m.district]);
+    if(m.zip)rows.push(['ZIP code',m.zip]);
+    rows.push(['Coordinates',m.lat.toFixed(6)+', '+m.lon.toFixed(6)]);
+    return rows;
   }
   function ticket(r,asOf){
     if(!r||typeof r.casenumber!=='string'||!/^\d{5,15}$/.test(r.casenumber)||!publicType.test(r.type)||
@@ -48,6 +65,8 @@
       lat:r.geolocation.lat,lon:r.geolocation.lon,district,zip,
       place:[district?'District '+district:'Long Beach',zip].filter(Boolean).join(' · '),
       status:r.status.slice(0,60),created:r.createddate,closed:r.closeddate||null,asOf,
+      ageOpen:days(r.age_open),daysToClose:days(r.days_to_close),
+      observedTime:typeof r.observed_time==='string'?r.observed_time.slice(0,80):'',
       operator:String(r.escooter_operator_c||'').slice(0,55),subtype:String(r.escooter_issue_c||'').slice(0,90)};
   }
   function forum(r){
@@ -115,7 +134,7 @@
       (source==='forum'&&item.forum)||(source==='city'&&!item.forum))&&
       (kind==='all'||kind===item.kind)&&(!radius||home&&miles(home,item)<=radius));
   }
-  const lib={addressURL,candidates,portal,endpoint,caseLink,filters,apiURL,active,validPoint,ticket,forum,merge,center,sampleTime,
+  const lib={addressURL,candidates,portal,endpoint,caseLink,recordFacts,allRequests,filters,apiURL,active,validPoint,ticket,forum,merge,center,sampleTime,
     miles,tags,checks,journalScore,classify};
   if(typeof module!=='undefined')module.exports=lib;else window.Civic=lib;
 })();

@@ -15,6 +15,12 @@
 
 Checks are personal observations. The app never files, modifies or closes public tickets. Only observe from safe public places. Leave hazards to the appropriate professionals.
 
+## City records and reporting
+
+Choose **View city record** on a city issue to read the published fields in the game. The last known record stays visible as the game checks the case number against the city feed. A failed update leaves the dated record on screen. The open data feed omits descriptions and photos. When those are publicly available, select **Copy number**, open [All Requests](https://golongbeach.my.site.com/s/public-requests?language=en_US), paste the number into **Search by Request Number**, press Enter, then select **List View** and **See Details**.
+
+Tap **Report issue** on the map to open the city’s [New Request form](https://golongbeach.my.site.com/s/?language=en_US) for a non-emergency issue. Check for an existing case first. Pick the category, enter the issue location and details, then review and submit on the city site. Opening the link sends no ticket, home address or observation. [Go Long Beach instructions and mobile app](https://www.longbeach.gov/golongbeach/) are also available.
+
 ## Set home
 
 Open **Home**, enter a street number and street name without a unit, tap **Search address**, and select a match. You can also choose **Place pin on map** directly. Drag the map under the house or tap a position, then **Save home**. Verify the location first. Home unlocks distance filters and sorts issues by straight-line distance. **Home** also lets you change or remove the pin.

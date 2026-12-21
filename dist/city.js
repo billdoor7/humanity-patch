@@ -38,6 +38,8 @@ const zones=[
  ['Los Altos',33.794,-118.122],['El Dorado',33.812,-118.09],['CSULB',33.783,-118.114],['East Village',33.769,-118.184]
 ];
 Object.assign(outlines,{
+  external:'M5 19 19 5M6 5h13v13',
+  record:'M6 3h9l4 4v14H5V3zM14 3v5h5M9 12h6m-6 4h6',
   house:'M3 11l9-8 9 8v10h-6v-7H9v7H3z',
   chevron:'M5 9l7 7 7-7',
   refresh:'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6',
@@ -104,10 +106,10 @@ function byProximity(items){
   const ref=home||map?.center()||C.center;
   return items.slice().sort((a,b)=>C.miles(a,ref)-C.miles(b,ref));
 }
-async function getJSON(url,ms=11000){
+async function getJSON(url,ms=11000,cache='default'){
   const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),ms);
   try{
-    const r=await fetch(url,{signal:ctrl.signal,credentials:'omit'});
+    const r=await fetch(url,{signal:ctrl.signal,credentials:'omit',cache});
     if(!r.ok)throw new Error('Unavailable');
     return await r.json();
   }finally{clearTimeout(timeout)}
@@ -333,23 +335,23 @@ function details(m,reply=''){
   const status=chip(m.status,forum?'forum':C.active(m.status)?'active':'')+
     (forum?chip('Approximate location'):archive?chip('Dec 20 snapshot','archive'):'');
   const record=forum?'<p>'+esc(m.summary)+'</p>':
-    '<dl class="facts">'+fact('Case number','#'+m.id)+fact('Reported',date(m.created,true))+
-    (m.closed?fact('Closed',date(m.closed,true)):'')+(m.subtype?fact('Issue',m.subtype):'')+(m.operator?fact('Operator',m.operator):'')+
-    fact('Status checked',date(m.asOf,true))+fact('Map location',m.lat.toFixed(5)+', '+m.lon.toFixed(5))+'</dl>';
+    '<dl class="facts">'+fact('Reported',date(m.created,true))+
+    (m.closed?fact('Closed',date(m.closed,true)):'')+'</dl>';
   const base='https://www.reddit.com/r/longbeach/comments/'+encodeURIComponent(m.id)+'/';
-  const ref=forum?(m.url?.startsWith(base)?m.url:base):C.caseLink(m.id);
+  const sourceAction=forum?ext(m.url?.startsWith(base)?m.url:base,'Read the original discussion'+icon('external'),'action alt'):
+    button('record',icon('record')+'View city record · #'+esc(m.id),m.key,'alt');
   modal(m.title,headline,
     '<div class="badgeRow">'+stamp(m)+'<div><h3>'+esc(m.place)+'</h3><small>'+esc(forum?date(m.created):'City coordinates')+
     (home?' · '+distance(m)+' from home':'')+'</small></div></div><div class="meta">'+status+'</div>'+record+
-    '<small>'+(forum?'This is a resident’s account. The pin marks the area described. There is no matching city case implied.':
-      (archive?'This saved status may have changed. ':'')+(!C.active(m.status)?'Closing or referring a case doesn’t confirm a repair. ':'')+
-      'Go Long Beach publishes a category and location. This record has no public narrative.')+'</small>'+
+    (forum?'<small>This is a resident’s account. The pin marks the area described. There is no matching city case implied.</small>':
+      (archive?'<small>This saved status may have changed.</small>':'')+
+      (!C.active(m.status)?'<small>Closing or referring a case doesn’t confirm a repair.</small>':''))+
+    sourceAction+
     '<div class="pair">'+button('locate','Show on map',m.key)+button('star',e.star?'Following':'Follow',m.key,e.star?'gold':'alt')+'</div>'+
     (reply?'<p class="green" role="status">'+esc(reply)+'</p>':'')+
     '<div class="card">'+observed+button('check',local?'Update my check':'Log a check · +'+(e.discovered?15:20)+' XP',m.key,'alt')+
     '<small>Your observation stays on this browser. It never changes a city ticket or forum post.</small></div>'+
-    ext(ref,forum?'Read the original discussion':'View city record · #'+esc(m.id),'action alt')+
-    (forum?'':link('recheck','Refresh this case',m.key))+
+    ext($('#report').href,(forum?'Report an issue to Long Beach':'Report a new issue')+icon('external'),'cityLink')+
     (groupItems.some(x=>x.key===m.key)?link('group','Back to nearby issues'):'')+link('issues','Browse all issues'),'issues');
 }
 function saveJournal(m,patch){
@@ -367,16 +369,62 @@ function observe(m){
     '<div class="group">'+C.checks.map((label,i)=>button('observed',label,m.key+':'+i,entry(m).observed===label?'':'alt')).join('')+'</div>'+
     '<small>Your first check earns 15 XP plus 5 XP if this is your first interaction here. Edits earn no extra XP.</small>'+link('detail','Back to the issue',m.key),'journal');
 }
-async function recheck(m){
-  const request=++querySeq;
-  const button=$('[data-act="recheck"]');button.disabled=true;button.textContent='Checking Go Long Beach…';
+function recordBody(m){
+  const snapshot=m.asOf===C.sampleTime;
+  const facts=C.recordFacts(m,t=>date(t,true)).map(([key,value])=>
+    '<dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd>').join('');
+  return '<div class="badgeRow">'+stamp(m)+'<div><h3>'+esc(m.title)+'</h3>'+
+    '<small>City of Long Beach · 311</small></div>'+chip(m.status,C.active(m.status)?'active':'')+'</div>'+
+    '<dl class="facts">'+facts+'</dl>'+
+    '<small>'+(snapshot?'Saved snapshot':'City data retrieved')+' · '+esc(date(m.asOf,true))+' PT</small>'+
+    (C.active(m.status)?'':'<small>Closing or referring a case doesn’t confirm a repair.</small>');
+}
+function cityRecord(m){
+  if(!m||m.forum)return;
+  displayed.set(m.key,m);
+  modal('City record','Go Long Beach · #'+m.id,
+    '<section id="recordBody">'+recordBody(m)+'</section>'+
+    '<div class="recordUpdate"><small id="recordStatus" role="status"></small>'+
+      link('recheck',icon('refresh')+'Refresh',m.key)+'</div>'+
+    '<div class="card lookup"><h3>More on Go Long Beach</h3>'+
+    '<small>For any public description or photos, paste <strong class="copyable">'+esc(m.id)+'</strong> into <b>Search by Request Number</b>. Press Enter, then choose <b>List View</b> and <b>See Details</b>.</small>'+
+    '<div class="pair">'+button('copyCase','Copy number',m.key,'alt')+
+      ext(C.allRequests,'All Requests'+icon('external'),'action')+'</div>'+
+    '<small id="copyResult" role="status"></small></div>'+
+    '<div class="pair">'+button('detail','Back to issue',m.key,'alt')+button('locate','Show on map',m.key,'alt')+'</div>'+
+    ext($('#report').href,'Report a new issue'+icon('external'),'cityLink'),'issues');
+  recheck(m);
+}
+async function copyCase(m){
+  const result=$('#copyResult');
   try{
-    const rows=await cityQuery("casenumber='"+m.id+"'",1);
-    const fresh=rows.find(r=>r.id===m.id);if(!fresh)throw new Error('Not listed');
+    await navigator.clipboard.writeText(m.id);
+    result.textContent='Copied '+m.id+'. Paste it in All Requests.';
+  }catch{
+    result.textContent='Select and copy '+m.id+' from the text above.';
+  }
+}
+async function recheck(m){
+  if(!m||m.forum||!$('#recordStatus'))return;
+  const request=++querySeq;
+  const control=$('[data-act="recheck"]');
+  control.disabled=true;
+  txt('#recordStatus','Checking with the city…');
+  try{
+    const data=await getJSON(C.caseLink(m.id),10000,'no-store');
+    const fresh=C.ticket(data.results?.find(row=>row.casenumber===m.id),new Date().toISOString());
+    if(!fresh)throw new Error('Case unavailable');
+    if(request!==querySeq)return;
     city=C.merge([city,[fresh]]);areaRows=areaRows.filter(r=>r.key!==fresh.key);
+    displayed.set(m.key,fresh);
     updateBookmarks([fresh]);render();
-    if(querySeq===request)details(fresh,'Checked with the city just now.');
-  }catch{if(querySeq===request)details(m,'Couldn’t refresh this case. Showing its last recorded status.')}
+    $('#recordBody').innerHTML=recordBody(fresh);
+    txt('#recordStatus','Checked with the city just now.');
+  }catch{
+    if(request===querySeq)txt('#recordStatus','Live update unavailable. Showing the last known record.');
+  }finally{
+    if(request===querySeq)control.disabled=false;
+  }
 }
 function myPatches(mode='star'){
   const current=C.journalScore(journal);
@@ -415,6 +463,9 @@ function sources(){
     '<div class="card"><h3>Go Long Beach</h3><p>'+esc(cityState)+'</p><small>City of Long Beach · CC BY. Selected public works reports from the city’s 311 service. The map loads recent open requests and a smaller set of closed cases. It is not a complete backlog.</small>'+
     ext(C.portal+'/explore/assets/service-requests/','Open the city dataset')+'</div>'+
     button('refresh','Refresh city tickets')+
+    '<div class="card"><h3>Report an issue</h3><small>Use Go Long Beach for non-emergency issues. Choose a category and review your request on the city site. The game sends no home pin or private checks.</small>'+
+    ext($('#report').href,'Open New Request'+icon('external'),'action')+
+    ext('https://www.longbeach.gov/golongbeach/','City instructions and mobile app'+icon('external'),'cityLink')+'</div>'+
     '<p>Zoom in and tap Search this area for up to 100 more city cases. This sends a rounded map area to the city. It doesn’t send your home label.</p>'+
     '<div class="card"><h3>Neighborhood forums</h3><p>'+forums.length+' selected r/longbeach reports through December 2026.</p><small>Manually reviewed summaries, pinned to approximate public locations. Each links to its thread. They do not have official case numbers or confirmed status.</small></div>'+
     '<small>Dates use Pacific time. Street map providers receive the area you view. Your home pin, follows and observations stay in this browser.</small>'+
@@ -537,6 +588,8 @@ document.addEventListener('click',e=>{
       const [key,i]=k.split(':'),item=itemBy(key);if(!item)return;
       const text=saveJournal(item,{observed:C.checks[i],checkedAt:Date.now()});details(item,text);break;
     }
+    case 'record':cityRecord(m);break;
+    case 'copyCase':if(m&&!m.forum)copyCase(m);break;
     case 'recheck':if(m)recheck(m);break;
     case 'journal':myPatches();break;
     case 'checks':myPatches('checks');break;

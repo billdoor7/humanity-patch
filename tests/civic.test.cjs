@@ -83,3 +83,38 @@ test('Following, un-following and updating a check award discovery and check XP 
   }
   assert.equal(city[0].status,records[0].status);
 });
+
+test('City records show service dates, durations including zero and exact case identity',()=>{
+  const raw={...records[0],age_open:0,days_to_close:null};
+  const rows=m=>Object.fromEntries(C.recordFacts(m,t=>t));
+  const active=rows(C.ticket(raw,C.sampleTime));
+  assert.equal(active['Days open'],0);
+  assert.equal(active['Case number'],'#'+raw.casenumber);
+  assert.equal(active.Reported,raw.createddate);
+  assert.equal(active['ZIP code'],raw.zipcode_c);
+  assert.equal(active['Council district'],'6');
+  assert.equal(active.Coordinates,'33.791717, -118.179282');
+  assert.ok(!('Days to close' in active));
+  assert.ok(!('Days open' in rows(city[0])));
+  const other=rows(C.ticket({...raw,status:'Closed',closeddate:C.sampleTime,days_to_close:0},C.sampleTime));
+  assert.equal(other['Days to close'],0);
+  assert.equal(other.Closed,C.sampleTime);
+  assert.ok(!('Days open' in other));
+  const scooter=rows(C.ticket({...raw,type:'E-Scooter',escooter_issue_c:'Obstruction',
+    escooter_operator_c:'Operator A',observed_time:'14:00'},C.sampleTime));
+  assert.equal(scooter.Issue,'Obstruction');
+  assert.equal(scooter.Operator,'Operator A');
+  assert.equal(scooter.Observed,'14:00');
+});
+
+test('The reader fetches only valid case numbers and uses the public city forms for visitors',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const src=name=>fs.readFileSync(path.join(__dirname,'../dist',name),'utf8');
+  assert.throws(()=>C.caseLink("12345' OR true"));
+  assert.throws(()=>C.caseLink(undefined));
+  assert.equal(C.allRequests,'https://golongbeach.my.site.com/s/public-requests?language=en_US');
+  assert.match(src('index.html'),/<a href="https:\/\/golongbeach\.my\.site\.com\/s\/\?language=en_US" id="report"[^>]*rel="noopener noreferrer"/);
+  assert.match(src('city.js'),/button\('record'/);
+  assert.match(src('city.js'),/getJSON\(C\.caseLink\(m\.id\)/);
+  assert.doesNotMatch(src('city.js'),/ext\(C\.caseLink/);
+});
